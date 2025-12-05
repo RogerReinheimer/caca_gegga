@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. DEFINIÇÃO DE CORES (VARIÁVEIS) ===== */
+        :root {
+            /* Tema Claro (Padrão) */
+            --bg-body: #eff0f1;
+            --bg-container: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --input-bg: #fafafa;
+            --input-border: #ddd;
+            --input-text: #333333;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            
+            /* Cores de Destaque (Gradients) */
+            --gradient-start: #ff8a5c;
+            --gradient-end: #32c5a6;
+            --accent-orange: #ff6b35;
+            --btn-hover: #e55a2b;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-container: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+            --input-text: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            
+            /* Ajuste sutil no gradiente para não ficar "neon" demais no escuro */
+            --gradient-start: #d35400; 
+            --gradient-end: #16a085;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Container Principal */
+        .container {
+            background-color: var(--bg-container);
+            width: 100%;
+            max-width: 900px;
+            height: 550px;
+            display: flex;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px var(--shadow-color);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* Lado Esquerdo (Visual) */
+        .left-box {
+            flex: 1;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: #ffffff; /* Texto sempre branco no gradiente */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .left-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top right, rgba(0, 0, 0, 0.15), transparent);
+            pointer-events: none;
+        }
+
+        .welcome-content {
+            z-index: 1;
+            transition: opacity 0.3s;
+        }
+
+        .welcome-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .left-box h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .left-box p {
+            font-size: 1rem;
+            line-height: 1.5;
+            opacity: 0.95;
+        }
+
+        /* Lado Direito (Formulários) */
+        .right-box {
+            flex: 1;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .view-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        .title {
+            color: var(--text-main);
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Form Elements */
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+            color: var(--input-text);
+            background-color: var(--input-bg);
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent-orange);
+            background-color: var(--bg-container); /* Leve destaque ao focar */
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.15);
+        }
+
+        /* Botão Principal */
+        .btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-orange);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Botão de Troca (Link simples) */
+        .switch-btn {
+            background: none;
+            border: none;
+            color: var(--accent-orange);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 20px;
+            text-decoration: underline;
+            align-self: center;
+        }
+
+        .switch-btn:hover {
+            color: var(--btn-hover);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+                max-width: 400px;
+            }
+
+            .left-box {
+                padding: 40px 20px;
+            }
+
+            .right-box {
+                padding: 40px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="left-box">
+            <div class="welcome-content" id="welcome-text">
+                <i class="fa-solid fa-users welcome-icon"></i>
+                <h2>Área das Equipes</h2>
+                <p>Selecione seu time e comece<br>a aventura.</p>
+            </div>
+        </div>
+
+        <div class="right-box">
+
+            <div id="view-team" class="view-section">
+                <h1 class="title">Entrar na Equipe</h1>
+                <p class="subtitle">Selecione seu grupo para continuar</p>
+
+                <form class="form">
+                    <div class="input-group">
+                        <label for="team-select">Selecione a Equipe</label>
+                        <select id="team-select">
+                            <option value="" disabled selected>Escolha uma opção...</option>
+                            </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="team-password">Senha da Equipe</label>
+                        <input type="password" id="team-password" placeholder="******">
+                    </div>
+
+                    <button type="button" class="btn" onclick="loginTeam()">
+                        Acessar Jogo <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <button class="switch-btn" onclick="toggleView('admin')">
+                    Sou Organizador / Administrador
+                </button>
+            </div>
+
+            <div id="view-admin" class="view-section hidden">
+                <h1 class="title">Área Admin</h1>
+                <p class="subtitle">Acesso restrito à organização</p>
+
+                <form class="form">
+                    <div class="input-group">
+                        <label for="admin-email">Usuário / Email</label>
+                        <input type="email" id="admin-email" placeholder="admin@evento.com">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="admin-password">Senha Admin</label>
+                        <input type="password" id="admin-password" placeholder="********">
+                    </div>
+
+                    <button type="button" class="btn" style="background-color: #444;" onclick="loginAdmin()">
+                        Entrar no Painel <i class="fa-solid fa-lock"></i>
+                    </button>
+                </form>
+
+                <button class="switch-btn" onclick="toggleView('team')">
+                    <i class="fa-solid fa-arrow-left"></i> Voltar para Login de Equipes
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Lembre-se de ajustar se a pasta mudou de nome
+        const API_URL = 'http://localhost/caca-tesouro/api/'; 
+
+        // 1. Aplicação Automática do Tema (Verifica localStorage ao abrir)
+        (function aplicarTemaSalvo() {
+            const isDarkMode = localStorage.getItem('modoEscuro') === 'true';
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // 2. Carregar equipes no select
+        async function carregarEquipes() {
+            try {
+                const response = await fetch(API_URL + 'listar_equipes.php');
+                const data = await response.json();
+                
+                if (data.sucesso) {
+                    const select = document.getElementById('team-select');
+                    select.innerHTML = '<option value="" disabled selected>Escolha uma opção...</option>';
+                    
+                    data.equipes.forEach(equipe => {
+                        const option = document.createElement('option');
+                        option.value = equipe.id_equipe;
+                        option.textContent = equipe.nome;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao carregar equipes:', error);
+            }
+        }
+
+        // 3. Função para Alternar as Telas
+        function toggleView(type) {
+            const teamView = document.getElementById('view-team');
+            const adminView = document.getElementById('view-admin');
+            const leftContent = document.getElementById('welcome-text');
+            
+            if (type === 'admin') {
+                teamView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                leftContent.innerHTML = `
+                    <i class="fa-solid fa-user-shield welcome-icon"></i>
+                    <h2>Organização</h2>
+                    <p>Gerencie as provas, dicas<br>e pontuações.</p>
+                `;
+            } else {
+                adminView.classList.add('hidden');
+                teamView.classList.remove('hidden');
+                leftContent.innerHTML = `
+                    <i class="fa-solid fa-users welcome-icon"></i>
+                    <h2>Área das Equipes</h2>
+                    <p>Selecione seu time e comece<br>a aventura.</p>
+                `;
+            }
+        }
+
+        // 4. Login Equipe
+        async function loginTeam() {
+            const id_equipe = document.getElementById('team-select').value;
+            const senha = document.getElementById('team-password').value;
+            
+            if (!id_equipe || !senha) {
+                alert('Selecione uma equipe e digite a senha!');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + 'login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo: 'equipe',
+                        id_equipe: id_equipe,
+                        senha: senha
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.sucesso) {
+                    localStorage.setItem('equipe', JSON.stringify(data.equipe));
+                    localStorage.setItem('tipo_usuario', 'equipe');
+                    window.location.href = 'UserHome.html';
+                } else {
+                    alert(data.mensagem || 'Erro ao fazer login');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // 5. Login Admin
+        async function loginAdmin() {
+            const email = document.getElementById('admin-email').value;
+            const senha = document.getElementById('admin-password').value;
+            
+            if (!email || !senha) {
+                alert('Preencha as credenciais de administrador.');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + 'login.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo: 'admin',
+                        email: email,
+                        senha: senha
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.sucesso) {
+                    localStorage.setItem('usuario', JSON.stringify(data.usuario));
+                    localStorage.setItem('tipo_usuario', 'admin');
+                    window.location.href = 'AdmHome.html';
+                } else {
+                    alert(data.mensagem || 'Erro ao fazer login');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // Inicia carregamento
+        carregarEquipes();
+    </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dicas - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores Específicas */
+            --accent-orange: #ff6b35;
+            --notification-red: #ff4757;
+            --card-border-left-locked: #95a5a6;
+            --card-border-left-unlocked: #00b894;
+            --icon-bg-locked: #f5f6fa;
+            --icon-bg-unlocked: #e6fffa;
+            
+            /* Gradientes */
+            --header-grad-start: #ff8a5c;
+            --header-grad-end: #32c5a6;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+            
+            /* Badges */
+            --badge-text-locked: #95a5a6;
+            --badge-text-unlocked: #00b894;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Ajustes Específicos Escuro */
+            --card-border-left-locked: #555;
+            --icon-bg-locked: #2d2d2d;
+            --icon-bg-unlocked: #0f3d32;
+            
+            --header-grad-start: #d35400;
+            --header-grad-end: #16a085;
+
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh;
+            padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header Superior */
+        .top-header {
+            background-color: var(--bg-card); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: var(--bg-body); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+
+        /* Conteúdo Principal */
+        .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+
+        /* Card Principal (Wrapper) */
+        .tips-wrapper {
+            background: var(--bg-card); border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow); 
+            transition: background-color 0.3s;
+        }
+
+        .card-header-gradient {
+            background: linear-gradient(135deg, var(--header-grad-start), var(--header-grad-end));
+            padding: 30px; color: white;
+        }
+        .card-header-gradient h2 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; margin-bottom: 5px; }
+        .card-header-gradient p { font-size: 0.9rem; opacity: 0.9; margin-left: 5px; }
+
+        .tips-body { padding: 25px; }
+
+        /* Títulos das Seções (Provas) */
+        .prova-title {
+            color: var(--text-main); 
+            font-size: 1.3rem; 
+            margin-bottom: 15px; 
+            display: flex; align-items: center; gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .prova-title:first-child { border-top: none; padding-top: 0; }
+        .prova-title i { color: #4c6ef5; }
+
+        /* --- CARD DE DICA INDIVIDUAL (Estilizado via classe agora) --- */
+        .dica-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+            border-left: 4px solid var(--card-border-left-locked);
+            transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--border-color); /* Borda sutil para modo escuro */
+            border-left-width: 4px; /* Mantém destaque lateral */
+        }
+        
+        .dica-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px var(--shadow); }
+
+        .dica-card.unlocked { border-left-color: var(--card-border-left-unlocked); }
+        .dica-card.locked { border-left-color: var(--card-border-left-locked); }
+
+        /* Cabeçalho do Card da Dica */
+        .dica-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .dica-info { display: flex; align-items: center; gap: 10px; }
+        
+        .dica-icon-box {
+            width: 35px; height: 35px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center;
+            background: var(--icon-bg-locked);
+        }
+        .dica-card.unlocked .dica-icon-box { background: var(--icon-bg-unlocked); }
+
+        .dica-number { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--badge-text-locked); }
+        .dica-card.unlocked .dica-number { color: var(--badge-text-unlocked); }
+
+        /* Botões e Badges */
+        .btn-unlock {
+            background: #ff7675; color: white; border: none; padding: 8px 15px; 
+            border-radius: 20px; font-size: 0.8rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .btn-unlock:hover { background: #d63031; }
+
+        .badge-status {
+            background: #00b894; color: white; padding: 4px 10px; 
+            border-radius: 15px; font-size: 0.8rem; font-weight: bold;
+        }
+
+        .dica-text { margin: 0; color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+        .dica-card.unlocked .dica-text { color: var(--text-main); }
+
+
+        /* Rodapé de Navegação */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4);
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="UserHome.html" class="brand">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Caça Tesouro</span>
+        </a>
+        <div class="user-profile">
+            <i class="fa-solid fa-user"></i>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tips-wrapper">
+            <div class="card-header-gradient">
+                <h2><i class="fa-regular fa-lightbulb"></i> Aba de Dicas</h2>
+                <p>Desbloqueie dicas para avançar no jogo</p>
+            </div>
+
+            <div class="tips-body" id="dicas-container-list">
+                <p style="text-align: center; color: var(--text-muted); padding: 20px;">Carregando dicas...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="UserProvas.html" class="nav-item"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        <a href="UserDicas.html" class="nav-item active"><i class="fa-solid fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // Dados da equipe logada
+        const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+
+        // Carregar dicas com status de desbloqueio
+        async function carregarDicas() {
+            if (!equipe.id) {
+                // Se não tiver ID, simula ou redireciona (aqui redireciona)
+                // window.location.href = 'Login.html';
+                // return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + `desbloquear_dica.php?id_equipe=${equipe.id}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('dicas-container-list');
+                
+                if (data.sucesso) {
+                    container.innerHTML = '';
+                    
+                    if (!data.dicas || data.dicas.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">Nenhuma dica disponível no momento</p>';
+                        return;
+                    }
+                    
+                    // Agrupar dicas por prova
+                    const dicasPorProva = {};
+                    data.dicas.forEach(dica => {
+                        if (!dicasPorProva[dica.titulo_prova]) {
+                            dicasPorProva[dica.titulo_prova] = [];
+                        }
+                        dicasPorProva[dica.titulo_prova].push(dica);
+                    });
+                    
+                    // Renderizar por prova
+                    Object.keys(dicasPorProva).forEach(tituloProva => {
+                        const provaSection = document.createElement('div');
+                        provaSection.style.marginBottom = '30px';
+                        
+                        // Título da prova (agora usa classe CSS)
+                        const titulo = document.createElement('h3');
+                        titulo.className = 'prova-title';
+                        titulo.innerHTML = `<i class="fa-solid fa-puzzle-piece"></i> ${tituloProva}`;
+                        provaSection.appendChild(titulo);
+                        
+                        // Dicas da prova
+                        dicasPorProva[tituloProva].forEach((dica, index) => {
+                            const mostrarConteudo = dica.desbloqueada || dica.custo_pontos === 0;
+                            const statusClass = mostrarConteudo ? 'unlocked' : 'locked';
+                            const iconClass = mostrarConteudo ? 'fa-solid fa-unlock' : 'fa-solid fa-lock';
+                            const colorClass = mostrarConteudo ? 'var(--badge-text-unlocked)' : 'var(--badge-text-locked)';
+
+                            const dicaCard = document.createElement('div');
+                            dicaCard.className = `dica-card ${statusClass}`;
+                            
+                            // Monta o HTML interno usando classes em vez de style=""
+                            dicaCard.innerHTML = `
+                                <div class="dica-header-row">
+                                    <div class="dica-info">
+                                        <div class="dica-icon-box">
+                                            <i class="${iconClass}" style="color: ${colorClass}; font-size: 1rem;"></i>
+                                        </div>
+                                        <span class="dica-number">DICA #${index + 1}</span>
+                                    </div>
+                                    
+                                    ${!mostrarConteudo ? `
+                                        <button class="btn-unlock" onclick="desbloquearDica(event, ${dica.id_dica}, ${dica.custo_pontos})">
+                                            <i class="fa-solid fa-coins"></i> Liberar (${dica.custo_pontos})
+                                        </button>
+                                    ` : dica.custo_pontos === 0 ? `
+                                        <span class="badge-status">
+                                            <i class="fa-solid fa-gift"></i> Grátis
+                                        </span>
+                                    ` : `
+                                        <span class="badge-status">
+                                            <i class="fa-solid fa-check"></i> Aberta
+                                        </span>
+                                    `}
+                                </div>
+                                <p class="dica-text">
+                                    ${mostrarConteudo ? dica.texto_dica : '🔒 Esta dica está bloqueada. Use seus pontos para revelar o conteúdo.'}
+                                </p>
+                            `;
+                            
+                            // Evento de clique no card
+                            if (mostrarConteudo) {
+                                dicaCard.onclick = () => {
+                                    window.location.href = `UserDicaDetalhe.html?id=${dica.id_dica}`;
+                                };
+                            }
+                            
+                            provaSection.appendChild(dicaCard);
+                        });
+                        
+                        container.appendChild(provaSection);
+                    });
+                } else {
+                     container.innerHTML = '<p style="text-align: center; color: var(--notification-red);">Erro ao carregar lista de dicas.</p>';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dicas:', error);
+                const container = document.getElementById('dicas-container-list');
+                if(container) container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Erro de conexão.</p>';
+            }
+        }
+
+        // Desbloquear dica
+        async function desbloquearDica(event, id_dica, custo) {
+            event.stopPropagation(); // Impede que o clique abra o detalhe da dica
+            
+            if (!confirm(`Deseja desbloquear esta dica por ${custo} pontos?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL + 'desbloquear_dica.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_equipe: equipe.id,
+                        id_dica: id_dica
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.sucesso) {
+                    alert(data.mensagem);
+                    // Atualizar pontuação no localStorage (opcional, bom sincronizar com backend depois)
+                    if (equipe.pontuacao) {
+                        equipe.pontuacao -= custo;
+                        localStorage.setItem('equipe', JSON.stringify(equipe));
+                    }
+                    // Recarregar dicas
+                    carregarDicas();
+                } else {
+                    alert(data.mensagem || 'Erro ao desbloquear dica');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao conectar com o servidor');
+            }
+        }
+
+        // Inicialização
+        carregarDicas();
+        setInterval(carregarDicas, 60000); // Atualiza a cada 1 min
+    </script>
+
+</body>
+</html>

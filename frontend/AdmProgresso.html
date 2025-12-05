@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acompanhar Progresso - ADM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="temas.css">
+    <script src="tema.js"></script>
+
+    <style>
+        /* ===== VARIÁVEIS E RESET (Padrão Mestre) ===== */
+        :root {
+            --primary-bg: #eff0f1;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --accent-orange: #ff6b35;
+
+            /* Cores de Progresso */
+            --prog-red: #ff6b6b;
+            --prog-blue: #54a0ff;
+            --prog-green: #1dd1a1;
+            
+            /* Gradiente do Botão Central */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+        body {
+            background-color: var(--primary-bg); color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh;
+            padding-bottom: 90px; /* Aumentado para o botão flutuante */
+        }
+
+        /* --- Header Superior --- */
+        .top-header {
+            background-color: var(--card-bg); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #555; cursor: pointer; }
+
+        /* --- Conteúdo Principal --- */
+        .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 25px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: #2c3e50; }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* --- Card de Progresso --- */
+        .progress-card {
+            background: var(--card-bg); border-radius: 16px; padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        .team-item { margin-bottom: 30px; }
+        .team-item:last-child { margin-bottom: 10px; }
+
+        .team-info { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .team-name { font-weight: 600; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+        .team-stats { text-align: right; }
+        .level-badge { font-size: 0.8rem; background: #f0f0f0; padding: 4px 8px; border-radius: 6px; color: #666; font-weight: 600; display: block; margin-bottom: 4px; }
+        .percentage { font-size: 0.9rem; font-weight: bold; color: var(--text-muted); }
+
+        /* Barras */
+        .progress-track { background-color: #ecf0f1; height: 14px; border-radius: 10px; overflow: hidden; width: 100%; }
+        .progress-fill { height: 100%; border-radius: 10px; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        
+        .progress-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 100%);
+            border-radius: 10px;
+        }
+
+        .red-team { color: var(--prog-red); }
+        .fill-red { background: linear-gradient(90deg, #ff8787, var(--prog-red)); box-shadow: 0 2px 5px rgba(255, 107, 107, 0.3); }
+        .blue-team { color: var(--prog-blue); }
+        .fill-blue { background: linear-gradient(90deg, #74b9ff, var(--prog-blue)); box-shadow: 0 2px 5px rgba(84, 160, 255, 0.3); }
+        .green-team { color: var(--prog-green); }
+        .fill-green { background: linear-gradient(90deg, #55efc4, var(--prog-green)); box-shadow: 0 2px 5px rgba(29, 209, 161, 0.3); }
+
+        /* --- RODAPÉ PERSONALIZADO (FLOATING CENTER) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: #ffffff; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid #e0e0e0; z-index: 1000;
+            height: 70px;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: #999; font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+
+        /* O Botão Central Flutuante */
+        .center-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; text-decoration: none; color: inherit;
+        }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--primary-bg);
+            transition: transform 0.2s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: #999; margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+
+        /* Cores adicionais para mais equipes */
+        .purple-team { color: #a29bfe; }
+        .fill-purple { background: linear-gradient(90deg, #b3adff, #a29bfe); box-shadow: 0 2px 5px rgba(162, 155, 254, 0.3); }
+
+        .orange-team { color: #ff6348; }
+        .fill-orange { background: linear-gradient(90deg, #ff8270, #ff6348); box-shadow: 0 2px 5px rgba(255, 99, 72, 0.3); }
+
+        .teal-team { color: #00cec9; }
+        .fill-teal { background: linear-gradient(90deg, #1dd1a1, #00cec9); box-shadow: 0 2px 5px rgba(0, 206, 201, 0.3); }
+
+        .pink-team { color: #fd79a8; }
+        .fill-pink { background: linear-gradient(90deg, #ff94bb, #fd79a8); box-shadow: 0 2px 5px rgba(253, 121, 168, 0.3); }
+
+</style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Admin Painel</span>
+        </a>
+        <div class="user-profile">
+            <i class="fa-solid fa-user"></i>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="intro-text">
+            <h1 class="title">Status da Competição</h1>
+            <p class="subtitle">Acompanhamento das equipes em tempo real</p>
+        </div>
+
+        <div class="progress-card">
+
+            <div class="team-item">
+                <div class="team-info">
+                    <span class="team-name red-team">
+                        <i class="fa-solid fa-shield-halved"></i> Equipe Vermelha
+                    </span>
+                    <div class="team-stats">
+                        <span class="level-badge">Nível 5</span>
+                        <span class="percentage">70%</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill fill-red" style="width: 70%;"></div>
+                </div>
+            </div>
+
+            <div class="team-item">
+                <div class="team-info">
+                    <span class="team-name blue-team">
+                        <i class="fa-solid fa-shield-halved"></i> Equipe Azul
+                    </span>
+                    <div class="team-stats">
+                        <span class="level-badge">Nível 3</span>
+                        <span class="percentage">45%</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill fill-blue" style="width: 45%;"></div>
+                </div>
+            </div>
+
+            <div class="team-item">
+                <div class="team-info">
+                    <span class="team-name green-team">
+                        <i class="fa-solid fa-shield-halved"></i> Equipe Verde
+                    </span>
+                    <div class="team-stats">
+                        <span class="level-badge">Nível 7</span>
+                        <span class="percentage">95%</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill fill-green" style="width: 95%;"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item active">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+<script>
+const API_URL = 'http://localhost/caca-tesouro/api/';
+
+// Cores das equipes (array de cores disponíveis)
+const coresEquipes = ['red', 'blue', 'green', 'purple', 'orange', 'teal', 'pink'];
+const classesCores = ['red-team', 'blue-team', 'green-team', 'purple-team', 'orange-team', 'teal-team', 'pink-team'];
+const classesFill = ['fill-red', 'fill-blue', 'fill-green', 'fill-purple', 'fill-orange', 'fill-teal', 'fill-pink'];
+
+// Carregar ranking com barras de progresso
+async function carregarRankingAdmin() {
+    try {
+        const response = await fetch(API_URL + 'ranking_admin.php');
+        const data = await response.json();
+        
+        if (data.sucesso) {
+            const progressCard = document.querySelector('.progress-card');
+            
+            // Limpar o card
+            progressCard.innerHTML = '';
+            
+            // Buscar total de provas para calcular porcentagem
+            const totalProvas = data.estatisticas.total_provas || 10; // Fallback
+            
+            data.ranking.forEach((equipe, index) => {
+                // Calcular porcentagem (baseado em provas concluídas)
+                const porcentagem = totalProvas > 0 
+                    ? Math.round((equipe.provas_concluidas / totalProvas) * 100) 
+                    : 0;
+                
+                // Escolher cor baseada no índice
+                const corIndex = index % coresEquipes.length;
+                const teamClass = classesCores[corIndex];
+                const fillClass = classesFill[corIndex];
+                
+                const teamItem = document.createElement('div');
+                teamItem.className = 'team-item';
+                
+                teamItem.innerHTML = `
+                    <div class="team-info">
+                        <span class="team-name ${teamClass}">
+                            <i class="fa-solid fa-shield-halved"></i> ${equipe.nome}
+                        </span>
+                        <div class="team-stats">
+                            <span class="level-badge">Nível ${equipe.nivel}</span>
+                            <span class="percentage">${porcentagem}%</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill ${fillClass}" style="width: ${porcentagem}%;"></div>
+                    </div>
+                `;
+                
+                progressCard.appendChild(teamItem);
+            });
+            
+            // Se não houver equipes
+            if (data.ranking.length === 0) {
+                progressCard.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">Nenhuma equipe cadastrada</p>';
+            }
+        }
+    } catch (error) {
+        console.error('Erro ao carregar ranking:', error);
+        const progressCard = document.querySelector('.progress-card');
+        progressCard.innerHTML = '<p style="text-align: center; color: #ff4757; padding: 40px;">Erro ao carregar dados</p>';
+    }
+}
+
+// Carregar ao abrir a página
+carregarRankingAdmin();
+
+// Atualizar a cada 30 segundos
+setInterval(carregarRankingAdmin, 30000);
+</script>
+
+
+</body>
+
+</html>

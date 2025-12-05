@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Prova - Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --input-bg: #fafafa;
+            --input-border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.05);
+
+            /* Cores de Ação (Admin) */
+            --accent-orange: #ff6b35;
+            --accent-rose: #ff4757;
+            --danger-red: #ff4757;
+
+            /* Upload Area */
+            --upload-bg: #fafafa;
+            --upload-border: #ccc;
+            --upload-hover: #ffffff;
+
+            /* Lista de Fases */
+            --stage-border-left: #4c6ef5;
+            --stage-bg: #ffffff;
+            --btn-edit-bg: #e6f7ff;
+            --btn-edit-txt: #0099ff;
+            --btn-del-bg: #fff5f5;
+            --btn-del-txt: #ff4757;
+
+            /* Gradiente Central (Admin) */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+            --shadow: rgba(0, 0, 0, 0.3);
+
+            --upload-bg: #262626;
+            --upload-border: #444;
+            --upload-hover: #2d2d2d;
+
+            --stage-bg: #262626;
+            --btn-edit-bg: #1a3a5e;
+            --btn-edit-txt: #66b2ff;
+            --btn-del-bg: #3e2723;
+            --btn-del-txt: #ffab91;
+
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .top-header {
+            background-color: var(--bg-card);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand i {
+            color: var(--accent-rose);
+            font-size: 1.4rem;
+        }
+
+        .user-profile {
+            width: 35px;
+            height: 35px;
+            background-color: var(--bg-body);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            width: 100%;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        /* Card do Formulário */
+        .form-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 4px 15px var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            transition: background-color 0.3s;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            font-size: 1rem;
+            outline: none;
+            transition: .2s;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent-rose);
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* --- UPLOAD DE IMAGEM --- */
+        .upload-area {
+            border: 2px dashed var(--upload-border);
+            border-radius: 12px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background-color: var(--upload-bg);
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-rose);
+            background-color: var(--upload-hover);
+        }
+
+        .upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.2s;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        #previewImg {
+            display: none;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .remove-image-btn {
+            display: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent-rose);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            z-index: 10;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .remove-image-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .save-btn {
+            background: var(--accent-rose);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .save-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .cancel-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none;
+            /* Só aparece ao editar */
+        }
+
+        /* Lista de Fases */
+        .stages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stage-item {
+            background: var(--stage-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 5px solid var(--stage-border-left);
+            box-shadow: 0 2px 8px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .stage-info h4 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .stage-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .stage-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            background: var(--btn-edit-bg);
+            color: var(--btn-edit-txt);
+        }
+
+        .btn-delete {
+            background: var(--btn-del-bg);
+            color: var(--btn-del-txt);
+        }
+
+        /* Rodapé */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--nav-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 20px;
+            border-top: 1px solid var(--nav-border);
+            z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            gap: 4px;
+            padding-bottom: 5px;
+            flex: 1;
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--accent-rose);
+        }
+
+        .center-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-center-btn {
+            position: relative;
+            top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--bg-body);
+            transition: transform 0.2s, border-color 0.3s;
+        }
+
+        .nav-center-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        .center-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: -15px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand"><i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span></a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Configurar Provas</h1>
+            <p style="color: var(--text-muted);">Defina os enigmas e respostas de cada fase</p>
+        </div>
+
+        <div class="form-card">
+            <div class="input-group">
+                <label class="input-label">Título da Fase</label>
+                <input type="text" id="tituloFase" placeholder="Ex: Fase 1 - A Ponte Velha">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Enigma / Pergunta (Texto)</label>
+                <textarea id="enigmaFase" placeholder="Digite o enigma que as equipes devem resolver..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Imagem do Enigma (Opcional)</label>
+
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="showImage(event)">
+
+                    <div class="upload-placeholder" id="placeholder">
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <p class="upload-text">Clique para enviar uma imagem (Max: 5MB)</p>
+                    </div>
+
+                    <img id="previewImg" src="" alt="Preview">
+
+                    <button class="remove-image-btn" id="removeBtn" onclick="removeImage(event)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Local Correto / Resposta</label>
+                <input type="text" id="localFase" placeholder="Ex: Estátua do Fundador">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Pontuação da Fase</label>
+                <input type="number" id="pontuacaoFase" placeholder="Ex: 100">
+            </div>
+
+            <button class="save-btn" id="btnSalvar" onclick="salvarFase()">
+                <i class="fa-solid fa-plus"></i> Adicionar Fase
+            </button>
+            <button class="cancel-btn" id="btnCancel" onclick="cancelarEdicao()">
+                Cancelar Edição
+            </button>
+        </div>
+
+        <div class="section-title"><i class="fa-solid fa-list-ol"></i> Fases Configuradas</div>
+
+        <div class="stages-list" id="stagesList">
+            <p style="text-align: center; color: var(--text-muted);">Carregando fases...</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="AdmDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div><span
+                class="center-label">Validar</span>
+        </a>
+        <a href="AdmProgresso.html" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>Ranking</span></a>
+        <a href="AdmConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+        let imagemUploadedUrl = null;
+        let provaEditandoId = null;
+
+        // Tema
+        (function aplicarTema() {
+            if (localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        function showImage(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('previewImg').style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                    document.getElementById('removeBtn').style.display = 'flex';
+                };
+                reader.readAsDataURL(input.files[0]);
+                uploadImagem(input.files[0]);
+            }
+        }
+
+        async function uploadImagem(file) {
+            const formData = new FormData();
+            formData.append('imagem', file);
+            try {
+                const response = await fetch(API_URL + 'upload_enigma.php', { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.sucesso) {
+                    imagemUploadedUrl = data.url;
+                } else {
+                    alert(data.mensagem || 'Erro ao enviar imagem');
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        function removeImage(event) {
+            event.stopPropagation();
+            document.getElementById('fileInput').value = '';
+            document.getElementById('previewImg').src = '';
+            document.getElementById('previewImg').style.display = 'none';
+            document.getElementById('placeholder').style.display = 'flex';
+            document.getElementById('removeBtn').style.display = 'none';
+            imagemUploadedUrl = null;
+        }
+
+        // Salvar (Criar ou Editar)
+        async function salvarFase() {
+            const titulo = document.getElementById('tituloFase').value;
+            const enigma = document.getElementById('enigmaFase').value;
+            const local = document.getElementById('localFase').value;
+            const pontuacao = document.getElementById('pontuacaoFase').value;
+
+            if (!titulo || !enigma || !local || !pontuacao) {
+                alert('Preencha todos os campos!');
+                return;
+            }
+
+            const dados = {
+                titulo: titulo,
+                enigma: enigma,
+                imagem_url: imagemUploadedUrl,
+                local_correto: local,
+                pontuacao: parseInt(pontuacao)
+            };
+
+            let method = 'POST';
+            if (provaEditandoId) {
+                dados.id_prova = provaEditandoId;
+                method = 'PUT';
+            }
+
+            try {
+                const response = await fetch(API_URL + 'provas.php', {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                const data = await response.json();
+
+                if (data.sucesso) {
+                    alert(provaEditandoId ? 'Fase atualizada!' : 'Fase criada!');
+                    limparForm();
+                    carregarFases();
+                } else {
+                    alert(data.mensagem || 'Erro ao salvar');
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Erro de conexão');
+            }
+        }
+
+        // Carregar dados para edição
+        function editarFase(prova) {
+            provaEditandoId = prova.id_prova;
+
+            document.getElementById('tituloFase').value = prova.titulo;
+            document.getElementById('enigmaFase').value = prova.enigma;
+            document.getElementById('localFase').value = prova.local_correto;
+            document.getElementById('pontuacaoFase').value = prova.pontuacao;
+
+            imagemUploadedUrl = prova.imagem_url;
+            if (prova.imagem_url) {
+                document.getElementById('previewImg').src = 'http://localhost/caca-tesouro/' + prova.imagem_url;
+                document.getElementById('previewImg').style.display = 'block';
+                document.getElementById('placeholder').style.display = 'none';
+                document.getElementById('removeBtn').style.display = 'flex';
+            } else {
+                removeImage({ stopPropagation: () => { } });
+            }
+
+            // Mudar botões
+            const btnSalvar = document.getElementById('btnSalvar');
+            btnSalvar.innerHTML = '<i class="fa-solid fa-check"></i> Atualizar Fase';
+            document.getElementById('btnCancel').style.display = 'block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function limparForm() {
+            provaEditandoId = null;
+            document.getElementById('tituloFase').value = '';
+            document.getElementById('enigmaFase').value = '';
+            document.getElementById('localFase').value = '';
+            document.getElementById('pontuacaoFase').value = '';
+            removeImage({ stopPropagation: () => { } });
+
+            const btnSalvar = document.getElementById('btnSalvar');
+            btnSalvar.innerHTML = '<i class="fa-solid fa-plus"></i> Adicionar Fase';
+            document.getElementById('btnCancel').style.display = 'none';
+        }
+
+        function cancelarEdicao() {
+            limparForm();
+        }
+
+        // Carregar fases
+        // Carregar fases já criadas
+        async function carregarFases() {
+            const container = document.getElementById('stagesList');
+
+            try {
+                const response = await fetch(API_URL + 'provas.php');
+
+                // Verifica se a resposta da rede foi OK
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+
+                const text = await response.text(); // Lê como texto primeiro para debug
+                let data;
+
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error("Erro ao converter JSON:", text);
+                    container.innerHTML = '<p style="text-align: center; color: var(--danger-red);">Erro no servidor (JSON inválido). Verifique o console.</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                if (data.sucesso && data.provas && data.provas.length > 0) {
+                    data.provas.forEach(prova => {
+                        const div = document.createElement('div');
+                        div.className = 'stage-item';
+
+                        // Escapar aspas para o JSON no onclick de forma segura
+                        // Codifica para Base64 para evitar qualquer problema com aspas/quebras de linha
+                        const provaB64 = btoa(unescape(encodeURIComponent(JSON.stringify(prova))));
+
+                        div.innerHTML = `
+                    <div class="stage-info">
+                        <h4>${prova.titulo}</h4>
+                        <p>${prova.enigma.substring(0, 50)}...</p>
+                    </div>
+                    <div class="stage-actions">
+                        <button class="action-btn btn-edit" onclick="prepararEdicao('${provaB64}')">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deletarFase(${prova.id_prova})">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Nenhuma fase cadastrada.</p>';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar fases:', error);
+                container.innerHTML = '<p style="text-align: center; color: var(--danger-red);">Erro de conexão. Verifique o console.</p>';
+            }
+        }
+
+        // Função auxiliar para decodificar e editar
+        function prepararEdicao(provaB64) {
+            const prova = JSON.parse(decodeURIComponent(escape(atob(provaB64))));
+            editarFase(prova);
+        }
+
+        async function deletarFase(id) {
+            if (!confirm('Deseja realmente deletar esta fase?')) return;
+
+            try {
+                const response = await fetch(API_URL + 'provas.php', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+
+                // --- BLOCK DE DEBUG ---
+                const text = await response.text(); // Lê a resposta como texto bruto primeiro
+
+                try {
+                    const data = JSON.parse(text); // Tenta converter para JSON
+                    if (data.sucesso) {
+                        alert('Fase deletada!');
+                        carregarFases();
+                    } else {
+                        alert(data.mensagem || 'Erro ao deletar');
+                    }
+                } catch (e) {
+                    // Se cair aqui, é porque o PHP retornou erro HTML, não JSON
+                    console.error("Erro bruto do PHP:", text);
+                    alert("Erro no servidor! Veja o erro:\n" + text.substring(0, 150) + "...");
+                }
+                // ----------------------
+
+            } catch (error) {
+                console.error(error);
+                alert('Erro de rede/conexão');
+            }
+        }
+
+        carregarFases();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localização - ADM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== VARIÁVEIS E RESET (Padrão Mestre) ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores de Ação (Admin) */
+            --accent-orange: #ff6b35; /* Mantido para alguns detalhes */
+            --accent-rose: #ff4757;   /* Cor principal do Admin */
+
+            /* Cores Temáticas para Mapa */
+            --theme-teal: #00b386;
+            --theme-teal-light: #e6fffa;
+            
+            /* Mapa Visual */
+            --map-bg: #eef2f5;
+            --map-grid: #e0e0e0;
+            --map-road: #ffffff;
+            --map-border: #e0e0e0;
+            
+            /* Gradiente Central (Admin) */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Mapa Visual Escuro (Estilo GPS Noturno) */
+            --map-bg: #121212;
+            --map-grid: #333333;
+            --map-road: #2d2d2d;
+            --map-border: #333333;
+            
+            /* Ajuste de status */
+            --theme-teal-light: #004d40;
+            --theme-teal: #4db6ac;
+
+            /* Navegação Escura */
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex; flex-direction: column;
+            min-height: 100vh; padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header Superior */
+        .top-header {
+            background-color: var(--bg-card); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-rose); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: var(--bg-body); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+
+        /* Conteúdo Principal */
+        .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 25px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: var(--text-main); }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* --- Card do Mapa --- */
+        .map-card {
+            background: var(--bg-card); border-radius: 18px; padding: 20px;
+            box-shadow: 0 4px 15px var(--shadow); border: 1px solid var(--border-color);
+            transition: background-color 0.3s; display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .map-viewport {
+            width: 100%; height: 400px; 
+            background-color: var(--map-bg); 
+            border-radius: 12px;
+            position: relative; overflow: hidden; 
+            border: 2px solid var(--map-border);
+            
+            /* Grade de fundo */
+            background-image: 
+                linear-gradient(var(--map-grid) 1px, transparent 1px), 
+                linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transition: background-color 0.3s;
+        }
+
+        .map-road { position: absolute; background-color: var(--map-road); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); transition: background-color 0.3s; }
+        .road-1 { width: 100%; height: 20px; top: 40%; left: 0; }
+        .road-2 { width: 20px; height: 100%; top: 0; left: 30%; }
+        .road-3 { width: 20px; height: 100%; top: 0; left: 70%; transform: rotate(15deg); }
+
+        .pin {
+            position: absolute; display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .pin:hover { transform: scale(1.2) translateY(-5px); z-index: 10; }
+        .pin i { font-size: 2rem; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+        
+        .pin-label { 
+            background: var(--bg-card); color: var(--text-main);
+            padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; 
+            font-weight: bold; margin-top: 4px; box-shadow: 0 2px 4px var(--shadow); 
+            white-space: nowrap; transition: background-color 0.3s, color 0.3s;
+        }
+
+        .pin.red { color: #ff6b6b; top: 30%; left: 25%; }
+        .pin.blue { color: #54a0ff; top: 60%; left: 65%; }
+        .pin.green { color: #1dd1a1; top: 20%; left: 75%; }
+
+        .map-footer { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding-top: 10px; border-top: 1px solid var(--border-color); 
+        }
+        
+        .status-badge { 
+            background-color: var(--theme-teal-light); color: var(--theme-teal); 
+            padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; 
+            font-weight: 600; display: flex; align-items: center; gap: 6px; 
+        }
+        
+        .pulse-dot {
+            width: 8px; height: 8px; background-color: var(--theme-teal); 
+            border-radius: 50%; animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 179, 134, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(0, 179, 134, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 179, 134, 0); }
+        }
+
+        /* --- RODAPÉ PERSONALIZADO (ADMIN) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-rose); }
+
+        /* Botão Central (Admin - Rose) */
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand">
+            <i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span>
+        </a>
+        <div class="user-profile">
+            <i class="fa-solid fa-user"></i>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <div class="intro-text">
+            <h1 class="title">Rastreamento</h1>
+            <p class="subtitle">Localização das equipes (simulado)</p>
+        </div>
+
+        <div class="map-card">
+
+            <div class="map-viewport">
+                <div class="map-road road-1"></div>
+                <div class="map-road road-2"></div>
+                <div class="map-road road-3"></div>
+
+                <div class="pin red" title="Equipe Vermelha">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span class="pin-label">Vermelha</span>
+                </div>
+
+                <div class="pin blue" title="Equipe Azul">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span class="pin-label">Azul</span>
+                </div>
+
+                <div class="pin green" title="Equipe Verde">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span class="pin-label">Verde</span>
+                </div>
+            </div>
+
+            <div class="map-footer">
+                <div class="status-badge">
+                    <div class="pulse-dot"></div>
+                    Ao Vivo
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">
+                    <strong>3 equipes</strong> ativas no percurso
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+    <script>
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // Aqui você pode adicionar lógica para buscar coordenadas reais se tiver (via validacao.php)
+        // Por enquanto, o mapa é visual (CSS)
+    </script>
+
+</body>
+
+</html>

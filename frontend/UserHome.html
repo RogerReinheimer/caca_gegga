@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home do Usuário — Caça à Recompensa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --text-title: #2c3e50;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores Específicas dos Cards (Claro) */
+            --card-indigo-bg: #e0e7ff;  --card-indigo-txt: #4c6ef5;
+            --card-orange-bg: #fff0e6;  --card-orange-txt: #ff7675;
+            --card-slate-bg: #f1f2f6;   --card-slate-txt: #747d8c;
+            
+            /* Ranking Accordion */
+            --accordion-header-bg: #ffffff;
+            --accordion-header-hover: #fcfcfc;
+            --accordion-content-bg: #fafafa;
+            --ranking-item-border: #eee;
+            --ranking-score-bg: #fff0e6;
+            --ranking-score-txt: #ff6b35;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+
+            /* Destaques */
+            --accent-orange: #ff6b35;
+            --grad-green-start: #00b894; 
+            --grad-green-end: #00cec9;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --text-title: #ffffff;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Cores Específicas dos Cards (Escuro - mais suave) */
+            --card-indigo-bg: #1a237e;  --card-indigo-txt: #8c9eff;
+            --card-orange-bg: #3e2723;  --card-orange-txt: #ffab91;
+            --card-slate-bg: #263238;   --card-slate-txt: #b0bec5;
+
+            /* Ranking Accordion */
+            --accordion-header-bg: #1e1e1e;
+            --accordion-header-hover: #252525;
+            --accordion-content-bg: #121212;
+            --ranking-item-border: #333;
+            --ranking-score-bg: #333;
+            --ranking-score-txt: #ff6b35;
+
+            /* Navegação */
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* Header */
+        .top-header { 
+            background-color: var(--bg-card); padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; 
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); } 
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: var(--bg-body); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+
+        /* Container */
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 30px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: var(--text-title); }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* Grid */
+        .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); margin-bottom: 30px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); } .card-wide { grid-column: span 3; } }
+
+        /* Cards */
+        .card { 
+            background: var(--bg-card); border-radius: 16px; padding: 25px; 
+            text-align: center; transition: transform 0.2s, background-color 0.3s; 
+            cursor: pointer; box-shadow: 0 4px 6px var(--shadow); 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; 
+            border: 1px solid var(--border-color); 
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px var(--shadow); }
+        
+        .icon-box { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 5px; transition: background-color 0.3s, color 0.3s; }
+        
+        .card h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+        .card p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Card Grande (Enviar Foto) - Mantém gradiente fixo pois é destaque */
+        .card-wide { background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end)); color: white; border: none; flex-direction: row; gap: 20px; }
+        .card-wide .icon-box { background-color: rgba(255,255,255,0.2); color: white; width: 60px; height: 60px; font-size: 1.8rem; }
+        .card-wide h3 { color: white; font-size: 1.4rem; font-weight: 700; }
+        .card-wide p { color: rgba(255,255,255,0.9); font-size: 1rem; }
+
+        /* Variações de Cor dos Cards */
+        .card-indigo .icon-box { background: var(--card-indigo-bg); color: var(--card-indigo-txt); }
+        .card-orange .icon-box { background: var(--card-orange-bg); color: var(--card-orange-txt); }
+        .card-slate .icon-box  { background: var(--card-slate-bg);  color: var(--card-slate-txt); }
+
+        /* --- RANKING ACCORDION --- */
+        .ranking-section {
+            background: var(--bg-card); border-radius: 16px; 
+            box-shadow: 0 4px 15px var(--shadow); 
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+
+        .accordion-header {
+            padding: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; background-color: var(--accordion-header-bg);
+            transition: background-color 0.2s;
+        }
+        .accordion-header:hover { background-color: var(--accordion-header-hover); }
+        
+        .header-title { font-size: 1.1rem; font-weight: 700; color: var(--text-title); display: flex; align-items: center; gap: 10px; }
+        .header-title i { color: #f1c40f; } /* Troféu sempre dourado */
+        
+        .chevron { transition: transform 0.3s; color: var(--text-muted); }
+        .accordion-header.active .chevron { transform: rotate(180deg); }
+
+        /* Conteúdo do Acordeão */
+        .accordion-content {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: var(--accordion-content-bg);
+        }
+
+        .ranking-list { list-style: none; padding: 0; margin: 0; }
+        
+        .ranking-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border-top: 1px solid var(--ranking-item-border);
+        }
+        
+        .rank-pos { font-weight: 800; width: 30px; font-size: 1.1rem; }
+        .rank-1 { color: #f1c40f; } 
+        .rank-2 { color: #95a5a6; } 
+        .rank-3 { color: #cd7f32; } 
+        .rank-geral { color: var(--text-main); } 
+        
+        .rank-team { flex: 1; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .rank-score { font-weight: 700; color: var(--ranking-score-txt); background: var(--ranking-score-bg); padding: 4px 10px; border-radius: 12px; font-size: 0.85rem; }
+
+        /* Rodapé */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+        
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end));
+            width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4);
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <div class="brand"><i class="fa-solid fa-map-location-dot"></i> <span>Caça Tesouro</span></div>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="intro-text">
+            <h1 class="title">Olá, <span id="nome-equipe">Participante</span></h1>
+            <p class="subtitle">Sua jornada começa aqui</p>
+        </div>
+
+        <div class="grid">
+            
+            <a href="UserEnviarFoto.html" class="card card-wide">
+                <div class="icon-box"><i class="fa-solid fa-camera"></i></div>
+                <div style="text-align: left;">
+                    <h3>Enviar Foto</h3> <p>Valide sua descoberta agora</p>
+                </div>
+            </a>
+
+            <a href="UserProvas.html" class="card card-indigo">
+                <div class="icon-box"><i class="fa-solid fa-flag"></i></div>
+                <h3>Provas</h3> <p>Desafios</p>
+            </a>
+
+            <a href="UserDicas.html" class="card card-orange">
+                <div class="icon-box"><i class="fa-regular fa-lightbulb"></i></div>
+                <h3>Dicas</h3> <p>Pistas</p>
+            </a>
+
+            <a href="UserConfiguracoes.html" class="card card-slate">
+                <div class="icon-box"><i class="fa-solid fa-gear"></i></div>
+                <h3>Conta</h3> <p>Ajustes</p>
+            </a>
+
+        </div>
+
+        <div class="ranking-section">
+            <div class="accordion-header" onclick="toggleRanking()">
+                <div class="header-title">
+                    <i class="fa-solid fa-trophy"></i>
+                    Ranking em Tempo Real
+                </div>
+                <i class="fa-solid fa-chevron-down chevron" id="chevronIcon"></i>
+            </div>
+
+            <div class="accordion-content" id="rankingContent">
+                <ul class="ranking-list">
+                    <li style="padding: 20px; text-align: center; color: var(--text-muted);">Carregando...</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="UserProvas.html" class="nav-item"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        
+        <a href="UserDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // 2. Preencher nome da equipe
+        const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+        if (equipe.nome) {
+            document.getElementById('nome-equipe').textContent = equipe.nome;
+        }
+
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // 3. Carregar Ranking
+        async function carregarRanking() {
+            try {
+                const response = await fetch(API_URL + 'ranking.php');
+                const data = await response.json();
+                
+                if (data.sucesso) {
+                    const rankingList = document.querySelector('.ranking-list');
+                    rankingList.innerHTML = '';
+                    
+                    data.ranking.forEach((time, index) => {
+                        // O seu PHP já manda a posição, mas podemos garantir pelo index visual também
+                        const posicao = index + 1;
+                        const rankClass = posicao <= 3 ? `rank-${posicao}` : 'rank-geral';
+                        
+                        const li = document.createElement('li');
+                        li.className = 'ranking-item';
+                        
+                        // Marca a própria equipe
+                        const isMinhaEquipe = (time.id_equipe == equipe.id);
+                        const estiloNome = isMinhaEquipe ? 'color: var(--accent-orange); font-weight: 800;' : '';
+
+                        li.innerHTML = `
+                            <span class="rank-pos ${rankClass}">${posicao}º</span>
+                            <span class="rank-team" style="${estiloNome}">
+                                ${time.nome} ${isMinhaEquipe ? '(Você)' : ''}
+                            </span>
+                            <span class="rank-score">${time.pontuacao} pts</span>
+                        `;
+                        rankingList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao carregar ranking:', error);
+            }
+        }
+
+        // 4. Acordeão
+        function toggleRanking() {
+            const content = document.getElementById('rankingContent');
+            const header = document.querySelector('.accordion-header');
+            
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                header.classList.remove('active');
+            } else {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                header.classList.add('active');
+            }
+        }
+
+        carregarRanking();
+        setInterval(carregarRanking, 30000); // Atualiza a cada 30s
+    </script>
+</body>
+</html>

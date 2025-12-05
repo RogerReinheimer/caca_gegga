@@ -1,0 +1,335 @@
+/* ========== TEMA CLARO (Padrão) ========== */
+:root {
+    --bg-primary: #eff0f1;
+    --bg-card: #ffffff;
+    --text-primary: #333333;
+    --text-secondary: #888888;
+    --border-color: #e0e0e0;
+}
+
+/* ========== TEMA ESCURO ========== */
+html.tema-escuro {
+    --bg-primary: #121212;
+    --bg-card: #1e1e1e;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --border-color: #333333;
+}
+
+/* ========== APLICAÇÃO DOS TEMAS ========== */
+body {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.top-header, header {
+    background-color: var(--bg-card) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+.brand, .brand span {
+    color: var(--text-primary) !important;
+}
+
+.title, h1, h2, h3, h4, .section-title {
+    color: var(--text-primary) !important;
+}
+
+.subtitle, .item-label, p {
+    color: var(--text-secondary) !important;
+}
+
+.settings-section,
+.progress-card,
+.form-card,
+.card {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.settings-item {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+html.tema-escuro input:not([type="checkbox"]):not([type="radio"]),
+html.tema-escuro textarea,
+html.tema-escuro select {
+    background-color: #2a2a2a !important;
+}
+
+.user-profile {
+    background-color: var(--border-color) !important;
+}
+
+.bottom-nav {
+    background-color: var(--bg-card) !important;
+    border-top: 1px solid var(--border-color) !important;
+}
+
+.upload-area {
+    background-color: var(--bg-card) !important;
+    border: 2px dashed var(--border-color) !important;
+}
+
+.progress-track {
+    background-color: var(--border-color) !important;
+}
+
+.logout-btn {
+    background-color: #fff0f0 !important;
+    border: 1px solid #ffebeb !important;
+}
+
+html.tema-escuro .logout-btn {
+    background-color: #2d1f1f !important;
+    border: 1px solid #442929 !important;
+}
+
+/* Divs geradas dinamicamente com background branco */
+html.tema-escuro div[style*="background: white"],
+html.tema-escuro div[style*="background-color: white"],
+html.tema-escuro div[style*="background-color: #fff"],
+html.tema-escuro div[style*="background-color:#fff"] {
+    background-color: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+}
+/* ========== RANKING DROPDOWN ========== */
+html.tema-escuro .ranking-section,
+html.tema-escuro .ranking-dropdown {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+html.tema-escuro .ranking-header {
+    color: var(--text-primary) !important;
+}
+
+html.tema-escuro .ranking-item {
+    border-bottom: 1px solid var(--border-color) !important;
+}
+
+html.tema-escuro .team-name {
+    color: var(--text-primary) !important;
+}
+
+html.tema-escuro .team-level {
+    color: var(--text-secondary) !important;
+}
+
+/* ========== PROVA DETALHE ========== */
+html.tema-escuro .prova-header,
+html.tema-escuro .prova-image-container,
+html.tema-escuro .prova-info,
+html.tema-escuro .dica-item {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-color) !important;
+}
+
+html.tema-escuro .prova-title {
+    color: var(--text-primary) !important;
+}
+
+html.tema-escuro .prova-description {
+    color: var(--text-secondary) !important;
+}
+
+html.tema-escuro .points-badge {
+    background-color: rgba(255, 165, 0, 0.2) !important;
+    color: #ffa500 !important;
+}
+
+/* Divs inline brancas específicas */
+html.tema-escuro div[style*="background-color: #fff"],
+html.tema-escuro div[style*="background-color:#fff"],
+html.tema-escuro div[style*="background-color: #FFF"],
+html.tema-escuro div[style*="background-color:#FFF"],
+html.tema-escuro div[style*="background-color: rgb(255, 255, 255)"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* Textos em divs brancas */
+html.tema-escuro div[style*="background-color: white"] p,
+html.tema-escuro div[style*="background-color: #fff"] p,
+html.tema-escuro div[style*="background: white"] span:not([style*="color:"]) {
+    color: var(--text-secondary) !important;
+}
+
+/* ========== DICAS CARDS ========== */
+html.tema-escuro .dica-header,
+html.tema-escuro .dica-title,
+html.tema-escuro .dica-number {
+    color: var(--text-primary) !important;
+}
+
+html.tema-escuro .dica-content {
+    color: var(--text-secondary) !important;
+}
+
+/* ========== BOTÕES ========== */
+html.tema-escuro .btn-primary,
+html.tema-escuro .action-btn {
+    filter: brightness(0.9);
+}
+
+/* ========== IMAGENS EM CARDS BRANCOS ========== */
+html.tema-escuro .prova-image,
+html.tema-escuro img[style*="border-radius"] {
+    border: 2px solid var(--border-color) !important;
+}
+
+/* ========== TÍTULOS DE SEÇÕES ========== */
+html.tema-escuro .section-label,
+html.tema-escuro .pistas-header {
+    color: var(--text-secondary) !important;
+}
+/* ========== RANKING USERHOME - SUPER ESPECÍFICO ========== */
+html.tema-escuro .ranking-section,
+html.tema-escuro .ranking-header,
+html.tema-escuro .ranking-content,
+html.tema-escuro .ranking-list,
+html.tema-escuro .ranking-item,
+html.tema-escuro div[style*="background-color: white"][style*="border-radius"],
+html.tema-escuro div[style*="background: white"][style*="padding"],
+html.tema-escuro section[style*="background"],
+html.tema-escuro div[class*="ranking"],
+html.tema-escuro div[onclick*="toggleRanking"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* Textos do ranking */
+html.tema-escuro .ranking-section h3,
+html.tema-escuro .ranking-section h4,
+html.tema-escuro .ranking-section p,
+html.tema-escuro .ranking-section span,
+html.tema-escuro div[class*="team"] {
+    color: var(--text-primary) !important;
+}
+
+/* Nível das equipes */
+html.tema-escuro .ranking-section div[style*="color: #ff"],
+html.tema-escuro div[style*="Nível"] {
+    opacity: 0.9;
+}
+
+/* ========== USER PROVA DETALHE - CARDS BRANCOS ========== */
+html.tema-escuro .prova-container,
+html.tema-escuro .image-container,
+html.tema-escuro .info-container,
+html.tema-escuro .dicas-container,
+html.tema-escuro div[style*="border-radius: 16px"],
+html.tema-escuro div[style*="border-radius: 12px"],
+html.tema-escuro div[style*="box-shadow"][style*="background"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* Card da imagem da prova */
+html.tema-escuro div[style*="background: white"][style*="margin-bottom"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* Card de pontos */
+html.tema-escuro div[style*="background-color: #fff"][style*="padding"],
+html.tema-escuro div[style*="background-color: #ffffff"][style*="padding"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* Textos itálicos e descrições */
+html.tema-escuro div[style*="font-style: italic"],
+html.tema-escuro div[style*="color: #999"] {
+    color: var(--text-secondary) !important;
+}
+
+/* Pistas liberadas */
+html.tema-escuro div[style*="background-color: #f8f8f8"],
+html.tema-escuro div[style*="background-color: #f5f5f5"] {
+    background-color: #2a2a2a !important;
+}
+
+/* Títulos das dicas */
+html.tema-escuro div[style*="color: #00b894"],
+html.tema-escuro div[style*="color: #4facfe"],
+html.tema-escuro div[style*="font-weight: bold"] {
+    filter: brightness(1.2);
+}
+
+/* ========== FORÇA BRUTA PARA TODOS OS BRANCOS ========== */
+html.tema-escuro > body div[style*="background-color: white"],
+html.tema-escuro > body div[style*="background-color:white"],
+html.tema-escuro > body div[style*="background-color: #fff"],
+html.tema-escuro > body div[style*="background-color:#fff"],
+html.tema-escuro > body div[style*="background-color: #FFF"],
+html.tema-escuro > body div[style*="background-color:#FFF"],
+html.tema-escuro > body div[style*="background-color: #ffffff"],
+html.tema-escuro > body div[style*="background-color:#ffffff"],
+html.tema-escuro > body div[style*="background: white"],
+html.tema-escuro > body div[style*="background:white"] {
+    background-color: #1e1e1e !important;
+}
+
+/* Container principal */
+html.tema-escuro .container > div[style*="background"],
+html.tema-escuro main > div[style*="background"] {
+    background-color: var(--bg-card) !important;
+}
+
+/* ========== USER PROVA DETALHE - CARDS ESPECÍFICOS ========== */
+html.tema-escuro .enigma-card,
+html.tema-escuro .tip-card {
+    background-color: var(--bg-card) !important;
+}
+
+html.tema-escuro .enigma-title,
+html.tema-escuro .tip-label {
+    color: var(--text-primary) !important;
+}
+
+html.tema-escuro .enigma-text,
+html.tema-escuro .tip-content-text {
+    color: var(--text-secondary) !important;
+}
+
+html.tema-escuro .enigma-icon {
+    background-color: #2a2a2a !important;
+}
+
+/* Card de pontuação gerado dinamicamente */
+html.tema-escuro div[style*="background: #fff0e6"],
+html.tema-escuro div[style*="background-color: #fff0e6"] {
+    background-color: #2d2520 !important;
+}
+
+/* Textos em cards dinamicos */
+html.tema-escuro div[style*="background: #fff0e6"] p,
+html.tema-escuro .enigma-card p[style*="color: #ff7675"] {
+    color: #ff9999 !important;
+}
+
+/* Imagem do enigma */
+html.tema-escuro .enigma-card img {
+    border: 2px solid var(--border-color) !important;
+}
+
+/* Dicas sem liberação */
+html.tema-escuro .tips-container p[style*="color:#999"] {
+    color: var(--text-secondary) !important;
+}
+
+html.tema-escuro .tips-container p[style*="text-align:center"] {
+    color: var(--text-secondary) !important;
+}
+
+/* Small tags */
+html.tema-escuro small[style*="color: #999"] {
+    color: var(--text-secondary) !important;
+}
+

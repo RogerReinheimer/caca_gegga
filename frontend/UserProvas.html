@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provas - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores Específicas */
+            --accent-orange: #ff6b35;
+            --header-grad-start: #ff8a5c;
+            --header-grad-end: #32c5a6;
+            
+            /* Status */
+            --status-active-bg: #e6f7ff;
+            --status-active-text: #0099ff;
+            --status-locked-bg: #f0f0f0;
+            --status-locked-text: #999999;
+            --status-done-bg: #e6fffa;
+            --status-done-text: #00b894;
+            
+            /* Card da Prova */
+            --card-active-bg: #fff;
+            --card-active-border: #ffd6c2;
+            --card-locked-bg: #f9f9f9;
+            --icon-bg-active: #fffaf7;
+            --icon-bg-locked: #e0e0e0;
+            --icon-color-locked: #ffffff;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+            
+            /* Botão Central */
+            --grad-green-start: #00b894; 
+            --grad-green-end: #00cec9;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Ajustes Escuro */
+            --header-grad-start: #d35400;
+            --header-grad-end: #16a085;
+
+            --status-active-bg: #003366;
+            --status-active-text: #66b2ff;
+            --status-locked-bg: #333;
+            --status-locked-text: #666;
+            --status-done-bg: #004d40;
+            --status-done-text: #80cbc4;
+
+            --card-active-bg: #1e1e1e;
+            --card-active-border: #d35400;
+            --card-locked-bg: #121212;
+            
+            --icon-bg-active: #333;
+            --icon-bg-locked: #222;
+            --icon-color-locked: #444;
+
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex; flex-direction: column; min-height: 100vh; 
+            padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* Header */
+        .top-header { 
+            background-color: var(--bg-card); padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; 
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; } 
+        .brand i { color: var(--accent-orange); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: var(--bg-body); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        
+        /* Card Wrapper Principal */
+        .provas-card { 
+            background: var(--bg-card); border-radius: 16px; overflow: hidden; 
+            box-shadow: 0 4px 15px var(--shadow); 
+            transition: background-color 0.3s;
+        }
+        
+        .card-header-gradient { 
+            background: linear-gradient(135deg, var(--header-grad-start), var(--header-grad-end)); 
+            padding: 30px; color: white; 
+        }
+        .card-header-gradient h2 { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; margin-bottom: 5px; }
+        .card-header-gradient p { font-size: 0.9rem; opacity: 0.9; margin-left: 2px; }
+        
+        .challenge-list { padding: 25px; display: flex; flex-direction: column; gap: 15px; }
+
+        /* --- ITEM DA LISTA (PROVA) --- */
+        .challenge-item { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 20px; border-radius: 12px; 
+            transition: transform 0.2s, background-color 0.3s, border-color 0.3s; 
+            cursor: pointer; 
+        }
+
+        /* Estado Ativo (Liberado) */
+        .challenge-item.active { 
+            border: 2px solid var(--card-active-border); 
+            background-color: var(--card-active-bg); 
+        }
+        .challenge-item.active:hover { 
+            border-color: var(--accent-orange); 
+            transform: translateY(-2px); 
+        }
+        .challenge-item.active .icon-box { 
+            background-color: var(--accent-orange); 
+            color: white; 
+            box-shadow: 0 4px 8px rgba(255,107,53,0.3); 
+        }
+
+        /* Estado Bloqueado */
+        .challenge-item.locked { 
+            border: 1px solid var(--border-color); 
+            background-color: var(--card-locked-bg); 
+            cursor: not-allowed; opacity: 0.8; 
+        }
+        .challenge-item.locked .icon-box { 
+            background-color: var(--icon-bg-locked); 
+            color: var(--icon-color-locked); 
+        }
+
+        /* Estado Concluído (Visual) */
+        .challenge-item.done {
+            border: 2px solid #00b894;
+            background-color: var(--card-active-bg);
+            opacity: 0.8;
+        }
+        .challenge-item.done .icon-box {
+            background-color: #00b894;
+            color: white;
+        }
+
+        .item-left { display: flex; align-items: center; gap: 15px; }
+        
+        .icon-box { 
+            width: 45px; height: 45px; border-radius: 10px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; flex-shrink: 0; 
+            transition: background-color 0.3s;
+        }
+
+        .item-info h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .challenge-item.active .item-info h4 { color: var(--accent-orange); }
+        .challenge-item.locked .item-info h4 { color: var(--text-muted); }
+        .challenge-item.done .item-info h4 { color: #00b894; }
+        
+        .item-info p { font-weight: 700; font-size: 1rem; color: var(--text-main); margin: 0; }
+        .challenge-item.locked .item-info p { color: var(--text-muted); }
+
+        /* Badges de Status */
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge.status-active { background-color: var(--status-active-bg); color: var(--status-active-text); }
+        .badge.status-locked { background-color: var(--status-locked-bg); color: var(--status-locked-text); }
+        .badge.status-done { background-color: var(--status-done-bg); color: var(--status-done-text); }
+
+        /* Rodapé */
+        .bottom-nav { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            background-color: var(--nav-bg); 
+            display: flex; justify-content: space-around; align-items: flex-end; 
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000; height: 70px; 
+            transition: background-color 0.3s;
+        }
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; 
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px; 
+            padding-bottom: 5px; flex: 1; 
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+        
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn { 
+            position: relative; top: -25px; 
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end)); 
+            width: 60px; height: 60px; border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; 
+            color: white; font-size: 1.6rem; 
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4); 
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s; 
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="UserHome.html" class="brand"><i class="fa-solid fa-map-location-dot"></i> <span>Caça Tesouro</span></a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="provas-card">
+            <div class="card-header-gradient">
+                <h2><i class="fa-regular fa-flag"></i> Tela de Provas</h2>
+                <p>Desafios desbloqueados e travados</p>
+            </div>
+
+            <div class="challenge-list" id="lista-provas">
+                <p style="text-align: center; padding: 20px; color: var(--text-muted);">Carregando provas...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="UserProvas.html" class="nav-item active"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        <a href="UserDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // Carregar dados da equipe
+        const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+
+        async function carregarProvas() {
+            try {
+                const response = await fetch(API_URL + `listar_provas.php?id_equipe=${equipe.id}`);
+                const data = await response.json();
+                
+                const listaDiv = document.getElementById('lista-provas');
+                
+                if (data.sucesso) {
+                    listaDiv.innerHTML = '';
+                    
+                    // CORREÇÃO 1: Converter para Inteiro para garantir a comparação
+                    const nivelAtual = parseInt(data.nivel_equipe) || 1;
+
+                    // Atualizar localStorage
+                    if (equipe.nivel_atual !== nivelAtual) {
+                        equipe.nivel_atual = nivelAtual;
+                        localStorage.setItem('equipe', JSON.stringify(equipe));
+                    }
+                    
+                    data.provas.forEach((prova, index) => {
+                        // CORREÇÃO 2: Converter ordem para Inteiro também
+                        const ordemProva = parseInt(prova.ordem) || (index + 1);
+                        
+                        let estado = 'locked';
+                        
+                        // Agora a comparação numérica vai funcionar corretamente
+                        if (ordemProva < nivelAtual) {
+                            estado = 'done';
+                        } else if (ordemProva === nivelAtual) {
+                            estado = 'active';
+                        }
+                        
+                        // --- O resto do código visual continua igual ---
+                        let itemClass = `challenge-item ${estado}`;
+                        let iconClass = 'fa-solid fa-lock';
+                        let statusHtml = '<span class="badge status-locked">Bloqueado</span>';
+                        let clickAction = null;
+
+                        if (estado === 'done') {
+                            iconClass = 'fa-solid fa-check';
+                            statusHtml = '<span class="badge status-done">Concluída</span>';
+                            clickAction = () => abrirDetalhe(prova);
+                        } else if (estado === 'active') {
+                            iconClass = 'fa-solid fa-map-location-dot';
+                            statusHtml = '<span class="badge status-active">Atual</span>';
+                            clickAction = () => abrirDetalhe(prova);
+                        } else {
+                            clickAction = () => alert('Complete a prova anterior para liberar esta!');
+                        }
+
+                        const div = document.createElement('div');
+                        div.className = itemClass;
+                        
+                        div.innerHTML = `
+                            <div class="item-left">
+                                <div class="icon-box"><i class="${iconClass}"></i></div>
+                                <div class="item-info">
+                                    <h4>Nível ${ordemProva}</h4>
+                                    <p>${prova.titulo}</p>
+                                </div>
+                            </div>
+                            ${statusHtml}
+                        `;
+                        
+                        div.addEventListener('click', clickAction);
+                        listaDiv.appendChild(div);
+                    });
+                } else {
+                    listaDiv.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Nenhuma prova encontrada.</p>';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar provas:', error);
+                document.getElementById('lista-provas').innerHTML = '<p style="text-align: center; color: var(--text-muted);">Erro de conexão.</p>';
+            }
+        }
+
+        function abrirDetalhe(prova) {
+            localStorage.setItem('prova_selecionada', JSON.stringify(prova));
+            window.location.href = `UserProvaDetalhe.html?id=${prova.id_prova}`;
+        }
+
+        carregarProvas();
+        setInterval(carregarProvas, 30000); 
+    </script>
+</body>
+</html>

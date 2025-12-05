@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - ADM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --input-bg: #ffffff;
+            --input-border: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores de Ação (Admin) */
+            --accent-rose: #ff4757; /* Cor principal do Admin */
+            --success-green: #2ed573;
+            --warning-yellow: #ffa502;
+            --info-blue: #1e90ff;
+            
+            /* Gradiente Central (Admin) */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Navegação Escura */
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+        body {
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh;
+            padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header Superior */
+        .top-header {
+            background-color: var(--bg-card); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); position: sticky; top: 0; z-index: 100;
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .brand i { color: var(--accent-rose); font-size: 1.4rem; }
+
+        /* Conteúdo Principal */
+        .container { max-width: 600px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 25px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: var(--text-main); }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        /* Seções de Configuração */
+        .settings-section {
+            background: var(--bg-card); border-radius: 16px; padding: 20px; margin-bottom: 20px;
+            box-shadow: 0 4px 15px var(--shadow); border: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+        }
+
+        .section-title {
+            font-size: 1rem; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center;
+            gap: 8px; color: var(--text-main); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
+        }
+
+        /* Formulário */
+        .broadcast-form textarea {
+            width: 100%; height: 80px; padding: 10px; border-radius: 8px; 
+            border: 1px solid var(--input-border); background-color: var(--input-bg); color: var(--text-main);
+            resize: none; margin-bottom: 10px; outline: none; transition: 0.3s;
+        }
+        .broadcast-form textarea:focus { border-color: var(--accent-rose); }
+        
+        .btn-send {
+            background-color: var(--info-blue); color: white; border: none; padding: 10px 20px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        /* Lista de Opções */
+        .settings-list { display: flex; flex-direction: column; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .settings-item:last-child { border-bottom: none; }
+        
+        .item-label { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: var(--text-main); }
+        .item-label i { color: var(--text-muted); width: 20px; }
+
+        /* Switch */
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        
+        input:checked+.slider { background-color: var(--accent-rose); }
+        input:checked+.slider:before { transform: translateX(22px); }
+
+        /* Botão Sair */
+        .logout-btn {
+            background-color: transparent; color: var(--accent-rose); width: 100%; padding: 15px;
+            border: 1px solid var(--accent-rose); border-radius: 12px; font-weight: 700; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s;
+        }
+        .logout-btn:hover { background-color: rgba(255, 71, 87, 0.1); }
+
+        /* Rodapé Personalizado (Admin) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-rose); }
+
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--bg-body);
+            transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="AdmHome.html" class="brand">
+            <i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span>
+        </a>
+    </header>
+
+    <div class="container">
+
+        <div class="intro-text">
+            <h1 class="title">Configurações</h1>
+            <p class="subtitle">Controle geral do sistema e jogo</p>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">
+                <i class="fa-solid fa-bullhorn"></i> Enviar Aviso Geral
+            </div>
+            <div class="broadcast-form">
+                <textarea placeholder="Digite uma mensagem para todas as equipes..."></textarea>
+                <button class="btn-send"><i class="fa-regular fa-paper-plane"></i> Enviar Notificação</button>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="section-title">
+                <i class="fa-solid fa-sliders"></i> Preferências
+            </div>
+            <div class="settings-list">
+                
+                <div class="settings-item">
+                    <div class="item-label"><i class="fa-solid fa-moon"></i> Modo Escuro</div>
+                    <label class="switch">
+                        <input type="checkbox" id="dark-switch">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-item">
+                    <div class="item-label"><i class="fa-regular fa-bell"></i> Sons de Alerta</div>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div class="item-label"><i class="fa-solid fa-lock"></i> Cadastro Aberto</div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="settings-item">
+                    <div class="item-label"><i class="fa-solid fa-eye-slash"></i> Ocultar Ranking</div>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <button id="logoutBtn" class="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta Admin
+        </button>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item active">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+    <script>
+        // --- GERENCIAMENTO DE TEMA (MODO ESCURO) ---
+        
+        // 1. Aplica o tema salvo ao carregar
+        (function aplicarTemaInicial() {
+            const isDark = localStorage.getItem('modoEscuro') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // 2. Configura o switch
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkSwitch = document.getElementById('dark-switch');
+            
+            // Marca o switch se o modo escuro estiver ativo
+            if (localStorage.getItem('modoEscuro') === 'true') {
+                darkSwitch.checked = true;
+            }
+
+            // Ouve as mudanças no switch
+            darkSwitch.addEventListener('change', function() {
+                if (this.checked) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('modoEscuro', 'true');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('modoEscuro', 'false');
+                }
+            });
+        });
+
+        // --- BOTÃO DE SAIR ---
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if(confirm("Tem certeza que deseja sair da área administrativa?")) {
+                localStorage.removeItem('usuario'); // Remove sessão
+                localStorage.removeItem('tipo_usuario');
+                window.location.href = "Login.html";
+            }
+        });
+    </script>
+
+</body>
+</html>

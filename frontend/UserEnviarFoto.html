@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Foto - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --input-bg: #fafafa;
+            --input-border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.05);
+
+            /* Cores Específicas */
+            --accent-orange: #ff6b35;
+            --btn-green: #00b894;
+            --btn-cancel-bg: #dfe6e9;
+            --btn-cancel-text: #636e72;
+
+            /* Upload Area */
+            --upload-border: #ccc;
+            --upload-bg: #fafafa;
+            --upload-hover: #ffffff;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+
+            /* Botão Central */
+            --grad-green-start: #00b894;
+            --grad-green-end: #00cec9;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --input-bg: #2d2d2d;
+            --input-border: #444;
+            --shadow: rgba(0, 0, 0, 0.3);
+
+            /* Ajustes Escuro */
+            --btn-cancel-bg: #2d2d2d;
+            --btn-cancel-text: #e0e0e0;
+
+            --upload-border: #444;
+            --upload-bg: #262626;
+            --upload-hover: #2d2d2d;
+
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .top-header {
+            background-color: var(--bg-card);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand i {
+            color: var(--accent-orange);
+            font-size: 1.4rem;
+        }
+
+        .user-profile {
+            width: 35px;
+            height: 35px;
+            background-color: var(--bg-body);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            width: 100%;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        /* Card do Formulário */
+        .form-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 4px 15px var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            font-size: 1rem;
+            outline: none;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        select:focus {
+            border-color: var(--accent-orange);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--upload-border);
+            border-radius: 12px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            background-color: var(--upload-bg);
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-orange);
+            background-color: var(--upload-hover);
+        }
+
+        .upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        #previewImg {
+            display: none;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* Botão Remover */
+        .remove-image-btn {
+            display: none;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1rem;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Botões de Ação */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-submit {
+            background-color: var(--btn-green);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-cancel {
+            background-color: var(--btn-cancel-bg);
+            color: var(--btn-cancel-text);
+        }
+
+        .btn-cancel:hover {
+            opacity: 0.8;
+        }
+
+        /* Rodapé de Navegação */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--nav-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 10px 20px;
+            border-top: 1px solid var(--nav-border);
+            z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            gap: 4px;
+            padding-bottom: 5px;
+            flex: 1;
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--accent-orange);
+        }
+
+        .center-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .nav-center-btn {
+            position: relative;
+            top: -25px;
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end));
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4);
+            border: 5px solid var(--bg-body);
+            transition: transform 0.2s, border-color 0.3s;
+        }
+
+        .nav-center-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        .center-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: -15px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <a href="UserHome.html" class="brand">
+            <i class="fa-solid fa-map-location-dot"></i> <span>Caça Tesouro</span>
+        </a>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Enviar Comprovação</h1>
+            <p style="color: var(--text-muted);">Mostre que sua equipe encontrou o local!</p>
+        </div>
+
+        <div class="form-card">
+            <form onsubmit="return false;">
+
+                <div class="input-group">
+                    <label class="input-label">Selecione a Fase / Prova</label>
+                    <select id="select-prova">
+                        <option value="" disabled selected>Carregando provas...</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Foto do Local</label>
+                    <div class="upload-area" onclick="document.getElementById('cameraInput').click()">
+                        <input type="file" id="cameraInput" hidden accept="image/*" onchange="showImage(event)">
+
+                        <div class="upload-placeholder" id="placeholder">
+                            <i class="fa-solid fa-camera upload-icon"></i>
+                            <p>Tocar para tirar foto ou escolher</p>
+                        </div>
+
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="remove-image-btn" id="removeBtn" onclick="removeImage(event)">
+                            <i class="fa-solid fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-cancel" onclick="window.location.href='UserHome.html'">Cancelar</button>
+                    <button class="btn btn-submit" id="btn-enviar"><i class="fa-solid fa-paper-plane"></i> Enviar
+                        Agora</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="UserProvas.html" class="nav-item"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        <a href="UserDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        // --- 1. CONFIGURAÇÃO GERAL ---
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // Aplicação Automática do Tema
+        (function aplicarTema() {
+            if (localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // Dados da equipe logada
+        const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+        let fotoSelecionada = null;
+        let latitude = null;
+        let longitude = null;
+
+        // --- 2. GERENCIAMENTO DE IMAGEM ---
+        function showImage(event) {
+            const input = event.target;
+            const file = input.files[0];
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            if (file) {
+                fotoSelecionada = file; // Guarda para envio
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    removeBtn.style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage(event) {
+            event.stopPropagation(); // Evita abrir o seletor de arquivo de novo
+            const input = document.getElementById('cameraInput');
+            const img = document.getElementById('previewImg');
+            const placeholder = document.getElementById('placeholder');
+            const removeBtn = document.getElementById('removeBtn');
+
+            input.value = "";
+            fotoSelecionada = null;
+            img.src = "";
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+            removeBtn.style.display = 'none';
+        }
+
+        // --- 3. CARREGAR PROVAS DO BANCO (Filtradas pelo nível) ---
+        async function carregarSelectProvas() {
+            if (!equipe.id) {
+                alert('Faça login primeiro.');
+                window.location.href = 'Login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL + `listar_provas.php?id_equipe=${equipe.id}`);
+                const data = await response.json();
+
+                const select = document.getElementById('select-prova');
+                select.innerHTML = '<option value="" disabled selected>Escolha qual prova você completou...</option>';
+
+                if (data.sucesso && data.provas.length > 0) {
+                    // Nível da equipe vindo do banco (mais seguro que localStorage)
+                    const nivelAtual = data.nivel_equipe || 1;
+
+                    data.provas.forEach(p => {
+                        // SÓ MOSTRA SE: A ordem da prova for menor ou igual ao nível da equipe
+                        if (p.ordem <= nivelAtual) {
+                            const option = document.createElement('option');
+                            option.value = p.id_prova;
+                            option.textContent = `Fase ${p.ordem} - ${p.titulo}`;
+                            select.appendChild(option);
+                        }
+                    });
+                } else {
+                    select.innerHTML = '<option disabled>Nenhuma prova disponível</option>';
+                }
+
+            } catch (error) {
+                console.error('Erro ao carregar provas:', error);
+                document.getElementById('select-prova').innerHTML = '<option disabled>Erro ao carregar</option>';
+            }
+        }
+
+        // --- 4. GEOLOCALIZAÇÃO ---
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    latitude = pos.coords.latitude;
+                    longitude = pos.coords.longitude;
+                    console.log('GPS Obtido:', latitude, longitude);
+                },
+                (err) => console.log('Sem GPS:', err)
+            );
+        }
+
+        // --- 5. ENVIAR FOTO (UPLOAD) ---
+        async function enviarFoto() {
+            const select = document.getElementById('select-prova');
+            const id_prova = select.value;
+
+            if (!fotoSelecionada) {
+                alert('Por favor, tire ou selecione uma foto!');
+                return;
+            }
+            if (!id_prova) {
+                alert('Selecione para qual prova é essa foto!');
+                return;
+            }
+
+            // Preparar dados
+            const formData = new FormData();
+            formData.append('foto', fotoSelecionada);
+            formData.append('id_equipe', equipe.id);
+            formData.append('id_prova', id_prova);
+
+            if (latitude) formData.append('latitude', latitude);
+            if (longitude) formData.append('longitude', longitude);
+
+            // Feedback visual
+            const btn = document.getElementById('btn-enviar');
+            const textoOriginal = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+            btn.disabled = true;
+
+            try {
+                // ATENÇÃO: Você precisará criar o arquivo 'upload_foto.php' na API
+                const response = await fetch(API_URL + 'upload_foto.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.sucesso) {
+                    alert('Foto enviada com sucesso! Aguarde a validação.');
+                    window.location.href = 'UserHome.html';
+                } else {
+                    alert('Erro: ' + (data.mensagem || 'Falha no envio'));
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert('Erro de conexão ao enviar a foto.');
+            } finally {
+                btn.innerHTML = textoOriginal;
+                btn.disabled = false;
+            }
+        }
+
+        // Inicialização
+        document.getElementById('btn-enviar').addEventListener('click', enviarFoto);
+        carregarSelectProvas();
+
+    </script>
+</body>
+
+</html>

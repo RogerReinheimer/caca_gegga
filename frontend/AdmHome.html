@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADM Home - Painel Administrativo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores de Ação (Admin) */
+            --accent-orange: #ff6b35; 
+            --accent-rose: #ff4757;
+
+            /* Cores dos Cards (Claro) */
+            --card-indigo-bg: #e0e7ff;  --card-indigo-txt: #4c6ef5; 
+            --card-blue-bg: #e6f7ff;    --card-blue-txt: #0099ff;   
+            --card-green-bg: #e6fffa;   --card-green-txt: #00b894;  
+            --card-orange-bg: #fff0e6;  --card-orange-txt: #ff7675; 
+            --card-teal-bg: #e0fbfb;    --card-teal-txt: #00cec9;   
+            --card-slate-bg: #f1f2f6;   --card-slate-txt: #747d8c;  
+            
+            /* Destaque Verificação (Gradiente Admin) */
+            --grad-rose-start: #ff6b6b;
+            --grad-rose-end: #ee5253;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Cores dos Cards (Escuro - mais suave) */
+            --card-indigo-bg: #1a237e;  --card-indigo-txt: #8c9eff;
+            --card-blue-bg: #0d47a1;    --card-blue-txt: #64b5f6;
+            --card-green-bg: #004d40;   --card-green-txt: #80cbc4;
+            --card-orange-bg: #3e2723;  --card-orange-txt: #ffab91;
+            --card-teal-bg: #006064;    --card-teal-txt: #80deea;
+            --card-slate-bg: #263238;   --card-slate-txt: #b0bec5;
+
+            /* Navegação Escura */
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        body {
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        /* Header */
+        .top-header { 
+            background-color: var(--bg-card); padding: 15px 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; 
+            transition: background-color 0.3s;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--text-main); } 
+        .brand i { color: var(--accent-rose); font-size: 1.4rem; }
+        .user-profile { width: 35px; height: 35px; background-color: var(--bg-body); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-main); }
+
+        /* --- Grid Layout --- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+        .intro-text { margin-bottom: 30px; text-align: center; }
+        .title { font-size: 1.8rem; margin-bottom: 5px; color: var(--text-main); }
+        .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+
+        .grid {
+            display: grid; gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: repeat(3, 1fr); }
+            .card-wide { grid-column: span 3; }
+        }
+
+        /* --- Estilo dos Cards --- */
+        .card {
+            background: var(--bg-card); border-radius: 16px; padding: 25px;
+            text-align: center; transition: transform 0.2s, background-color 0.3s; 
+            cursor: pointer; box-shadow: 0 4px 6px var(--shadow);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px var(--shadow); }
+
+        .icon-box { 
+            width: 50px; height: 50px; border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.5rem; margin-bottom: 5px; position: relative; 
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .card h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+        .card p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* --- Estilos Específicos (Cores) --- */
+        
+        /* CARD DESTAQUE: Verificação */
+        .card-wide {
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            color: white; border: none;
+            flex-direction: row; gap: 20px;
+        }
+        .card-wide .icon-box {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            width: 60px; height: 60px; font-size: 1.8rem;
+        }
+        .card-wide h3 { font-size: 1.4rem; font-weight: 700; color: white; }
+        .card-wide p { color: rgba(255,255,255,0.9); font-size: 1rem; }
+        
+        .notification-badge { 
+            position: absolute; top: -5px; right: -5px; 
+            background-color: white; color: var(--grad-rose-end); 
+            font-size: 0.8rem; font-weight: 800; width: 22px; height: 22px; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Cores Cards Comuns */
+        .card-indigo .icon-box { background: var(--card-indigo-bg); color: var(--card-indigo-txt); }
+        .card-blue .icon-box   { background: var(--card-blue-bg);   color: var(--card-blue-txt); }
+        .card-green .icon-box  { background: var(--card-green-bg);  color: var(--card-green-txt); }
+        .card-orange .icon-box { background: var(--card-orange-bg); color: var(--card-orange-txt); }
+        .card-teal .icon-box   { background: var(--card-teal-bg);   color: var(--card-teal-txt); }
+        .card-slate .icon-box  { background: var(--card-slate-bg);  color: var(--card-slate-txt); }
+
+        /* --- RODAPÉ FLUTUANTE (ADMIN) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-rose); }
+
+        /* Botão Central */
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-rose-start), var(--grad-rose-end));
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(238, 82, 83, 0.4);
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+
+    </style>
+</head>
+
+<body>
+
+    <header class="top-header">
+        <div class="brand"><i class="fa-solid fa-layer-group"></i> <span>Admin Painel</span></div>
+        <div class="user-profile"><i class="fa-solid fa-user"></i></div>
+    </header>
+
+    <div class="container">
+        <div class="intro-text">
+            <h1 class="title">Painel de Controle</h1>
+            <p class="subtitle">Gestão completa do evento</p>
+        </div>
+
+        <div class="grid">
+            
+            <a href="AdmVerificacao.html" class="card card-wide">
+                <div class="icon-box">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <span class="notification-badge" id="badge-fotos">0</span>
+                </div>
+                <div style="text-align: left;">
+                    <h3>Verificação de Fotos</h3>
+                    <p>Equipes aguardam validação</p>
+                </div>
+            </a>
+
+            <a href="AdmCriarProva.html" class="card card-indigo">
+                <div class="icon-box"><i class="fa-solid fa-puzzle-piece"></i></div>
+                <h3>Criar Provas</h3> <p>Configurar Fases</p>
+            </a>
+
+            <a href="AdmDicas.html" class="card card-blue">
+                <div class="icon-box"><i class="fa-regular fa-lightbulb"></i></div>
+                <h3>Dicas</h3> <p>Gerenciar Pistas</p>
+            </a>
+
+            <a href="AdmProgresso.html" class="card card-green">
+                <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                <h3>Progresso</h3> <p>Ver Ranking</p>
+            </a>
+
+            <a href="AdmCriarEquipe.html" class="card card-orange">
+                <div class="icon-box"><i class="fa-solid fa-users-gear"></i></div>
+                <h3>Equipes</h3> <p>Criar Nova</p>
+            </a>
+
+            <a href="AdmLocalizacao.html" class="card card-teal">
+                <div class="icon-box"><i class="fa-solid fa-map-location-dot"></i></div>
+                <h3>Localização</h3> <p>Mapa Geral</p>
+            </a>
+
+            <a href="AdmConfiguracoes.html" class="card card-slate">
+                <div class="icon-box"><i class="fa-solid fa-sliders"></i></div>
+                <h3>Sistema</h3> <p>Configurações</p>
+            </a>
+
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="AdmHome.html" class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="AdmDicas.html" class="nav-item">
+            <i class="fa-regular fa-lightbulb"></i>
+            <span>Dicas</span>
+        </a>
+
+        <a href="AdmVerificacao.html" class="center-wrapper">
+            <div class="nav-center-btn">
+                <i class="fa-solid fa-camera"></i>
+            </div>
+            <span class="center-label">Validar</span>
+        </a>
+
+        <a href="AdmProgresso.html" class="nav-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranking</span>
+        </a>
+
+        <a href="AdmConfiguracoes.html" class="nav-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Config</span>
+        </a>
+    </nav>
+
+    <script>
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        // 2. Contar fotos pendentes (opcional, para dar vida ao badge)
+        async function contarFotosPendentes() {
+            try {
+                // Esse endpoint listar_fotos.php será usado na próxima tela (Verificação)
+                // Se não existir ainda, vai dar erro no console mas a tela abre normal
+                const response = await fetch(API_URL + 'listar_fotos.php');
+                const data = await response.json();
+                
+                if (data.sucesso && data.fotos) {
+                    const pendentes = data.fotos.length; // Assume que lista só pendentes
+                    const badge = document.getElementById('badge-fotos');
+                    if(badge) {
+                        badge.textContent = pendentes;
+                        badge.style.display = pendentes > 0 ? 'flex' : 'none';
+                    }
+                }
+            } catch (error) {
+                console.log('API de fotos ainda não disponível');
+            }
+        }
+
+        // Tenta carregar contagem
+        contarFotosPendentes();
+    </script>
+
+</body>
+</html>

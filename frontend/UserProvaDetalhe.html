@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Prova - CaçaTesouro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== 1. VARIÁVEIS DE TEMA ===== */
+        :root {
+            /* Tema Claro */
+            --bg-body: #eff0f1;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-muted: #888888;
+            --text-title: #2c3e50;
+            --border-color: #e0e0e0;
+            --shadow: rgba(0,0,0,0.05);
+
+            /* Cores Específicas */
+            --accent-orange: #ff6b35;
+            --enigma-icon-bg: #fff8f0;
+            --tip-border-left: #3498db;
+            --tip-label-text: #3498db;
+            
+            /* Pontuação */
+            --points-bg: #fff0e6;
+            --points-text: #ff7675;
+
+            /* Botão CTA */
+            --grad-green-start: #00b894; 
+            --grad-green-end: #00cec9;
+
+            /* Navegação */
+            --nav-bg: #ffffff;
+            --nav-border: #e0e0e0;
+        }
+
+        /* Tema Escuro */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --text-title: #ffffff;
+            --border-color: #333333;
+            --shadow: rgba(0,0,0,0.3);
+
+            /* Ajustes Escuro */
+            --enigma-icon-bg: #3e2723;
+            --tip-border-left: #2980b9;
+            --tip-label-text: #5dade2;
+            
+            /* Pontuação */
+            --points-bg: #333;
+            --points-text: #ffab91;
+
+            /* Navegação */
+            --nav-bg: #1e1e1e;
+            --nav-border: #333333;
+        }
+
+        /* ===== 2. ESTILOS GERAIS ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 90px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header */
+        .top-header { 
+            background-color: var(--bg-card); padding: 15px 20px; 
+            display: flex; align-items: center; gap: 15px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; 
+            transition: background-color 0.3s;
+        }
+        .back-btn { border: none; background: none; font-size: 1.2rem; color: var(--text-main); cursor: pointer; }
+        .header-title { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; }
+
+        /* Enigma Principal */
+        .enigma-card {
+            background-color: var(--bg-card); border-radius: 16px; padding: 25px;
+            box-shadow: 0 4px 10px var(--shadow); margin-bottom: 25px;
+            text-align: center; border: 1px solid var(--border-color);
+            transition: background-color 0.3s;
+        }
+        .enigma-icon { 
+            width: 70px; height: 70px; background: var(--enigma-icon-bg); 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            margin: 0 auto 15px; color: var(--accent-orange); font-size: 2rem; 
+        }
+        .enigma-title { font-size: 1.4rem; margin-bottom: 10px; color: var(--text-title); }
+        .enigma-text { font-size: 1rem; line-height: 1.6; color: var(--text-muted); font-style: italic; }
+
+        /* Badge de Pontos (Novo) */
+        .points-badge {
+            background: var(--points-bg); padding: 12px; border-radius: 10px; 
+            text-align: center; margin-top: 15px;
+        }
+        .points-text { margin: 0; color: var(--points-text); font-weight: bold; }
+
+        /* Seção Dicas */
+        .section-label { 
+            font-size: 0.9rem; font-weight: 700; color: var(--text-muted); 
+            margin-bottom: 15px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; 
+        }
+        
+        .tips-container { display: flex; flex-direction: column; gap: 15px; }
+
+        .tip-card {
+            background-color: var(--bg-card); border-radius: 12px; padding: 20px;
+            border-left: 5px solid var(--tip-border-left); 
+            box-shadow: 0 2px 5px var(--shadow);
+            border: 1px solid var(--border-color);
+            border-left-width: 5px; /* Garante a borda lateral */
+        }
+        .tip-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .tip-label { font-size: 0.8rem; font-weight: 800; color: var(--tip-label-text); text-transform: uppercase; }
+        .tip-time { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .tip-content-text { font-size: 0.95rem; color: var(--text-main); line-height: 1.4; }
+        .tip-content-img img { width: 100%; border-radius: 8px; margin-top: 5px; border: 1px solid var(--border-color); }
+
+        /* Botão Enviar Foto (CTA) */
+        .cta-container { margin-top: 40px; text-align: center; }
+        .cta-btn {
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end));
+            color: white; padding: 15px 30px; border-radius: 50px; text-decoration: none;
+            font-weight: 700; box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+            display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s;
+        }
+        .cta-btn:hover { transform: translateY(-3px); }
+
+        /* Rodapé */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--nav-bg); display: flex; justify-content: space-around; align-items: flex-end;
+            padding: 10px 20px; border-top: 1px solid var(--nav-border); z-index: 1000;
+            height: 70px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 0.75rem; gap: 4px;
+            padding-bottom: 5px; flex: 1;
+        }
+        .nav-item i { font-size: 1.3rem; margin-bottom: 2px; }
+        .nav-item.active { color: var(--accent-orange); }
+        
+        .center-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; text-decoration: none; color: inherit; }
+        .nav-center-btn {
+            position: relative; top: -25px;
+            background: linear-gradient(135deg, var(--grad-green-start), var(--grad-green-end));
+            width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 1.6rem;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.4);
+            border: 5px solid var(--bg-body); transition: transform 0.2s, border-color 0.3s;
+        }
+        .nav-center-btn:hover { transform: translateY(-5px); }
+        .center-label { font-size: 0.75rem; color: var(--text-muted); margin-top: -15px; margin-bottom: 5px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div class="header-title" id="pageTitle">Carregando...</div>
+        <div style="width: 24px;"></div>
+    </header>
+
+    <div class="container">
+
+        <div class="enigma-card">
+            <div class="enigma-icon">
+                <i class="fa-solid fa-puzzle-piece"></i>
+            </div>
+            <h2 class="enigma-title" id="enigmaTitle">...</h2>
+            <p class="enigma-text" id="enigmaText">...</p>
+        </div>
+
+        <div class="section-label">
+            <i class="fa-regular fa-lightbulb"></i> Pistas Liberadas
+        </div>
+
+        <div class="tips-container" id="tipsContainer">
+            </div>
+
+        <div class="cta-container">
+            <a href="UserEnviarFoto.html" class="cta-btn">
+                <i class="fa-solid fa-camera"></i> Encontrar Local
+            </a>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="UserHome.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="UserProvas.html" class="nav-item active"><i class="fa-regular fa-flag"></i><span>Provas</span></a>
+        <a href="UserEnviarFoto.html" class="center-wrapper">
+            <div class="nav-center-btn"><i class="fa-solid fa-camera"></i></div>
+            <span class="center-label">Enviar</span>
+        </a>
+        <a href="UserDicas.html" class="nav-item"><i class="fa-regular fa-lightbulb"></i><span>Dicas</span></a>
+        <a href="UserConfiguracoes.html" class="nav-item"><i class="fa-solid fa-gear"></i><span>Config</span></a>
+    </nav>
+
+    <script>
+        // 1. Aplicação Automática do Tema
+        (function aplicarTema() {
+            if(localStorage.getItem('modoEscuro') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        })();
+
+        const API_URL = 'http://localhost/caca-tesouro/api/';
+
+        // Carregar dados da prova selecionada
+        const prova = JSON.parse(localStorage.getItem('prova_selecionada') || '{}');
+
+        if (prova.id_prova) {
+            // Atualizar título no header
+            document.getElementById('pageTitle').textContent = prova.titulo;
+            
+            // Atualizar enigma
+            document.getElementById('enigmaTitle').textContent = prova.titulo;
+            document.getElementById('enigmaText').textContent = '"' + prova.enigma + '"';
+            
+            // Se tiver imagem, adicionar antes do texto
+            if (prova.imagem_url) {
+                const enigmaCard = document.querySelector('.enigma-card');
+                const enigmaIcon = document.querySelector('.enigma-icon');
+                
+                const img = document.createElement('img');
+                img.src = 'http://localhost/caca-tesouro/' + prova.imagem_url;
+                img.style.cssText = 'max-width: 100%; border-radius: 12px; margin: 15px 0; border: 1px solid var(--border-color);';
+                img.alt = 'Imagem do enigma';
+                img.onerror = function() { this.style.display = 'none'; }; // Esconde se der erro
+                
+                enigmaCard.insertBefore(img, enigmaIcon.nextSibling);
+            }
+            
+            // Mostrar pontuação (USANDO CLASSES CSS AGORA)
+            const enigmaCard = document.querySelector('.enigma-card');
+            const pontosDiv = document.createElement('div');
+            pontosDiv.className = 'points-badge';
+            pontosDiv.innerHTML = `
+                <p class="points-text">
+                    <i class="fa-solid fa-trophy"></i>
+                    Vale ${prova.pontuacao} pontos
+                </p>
+            `;
+            enigmaCard.appendChild(pontosDiv);
+            
+            // Carregar dicas (se houver)
+            carregarDicas(prova.id_prova);
+            
+        } else {
+            document.getElementById('pageTitle').textContent = "Erro";
+            document.getElementById('enigmaTitle').textContent = "Prova não encontrada";
+            document.getElementById('enigmaText').textContent = "Volte para a lista de provas.";
+        }
+
+        // Função para carregar dicas
+        async function carregarDicas(id_prova) {
+            try {
+                // Como não temos endpoint específico de detalhes de prova que traga as dicas, 
+                // vamos simular buscando na lista de dicas geral ou usar o endpoint de desbloquear_dica
+                // que já traz todas as dicas da equipe para essa prova.
+                const equipe = JSON.parse(localStorage.getItem('equipe') || '{}');
+                const response = await fetch(API_URL + `desbloquear_dica.php?id_equipe=${equipe.id}`);
+                const data = await response.json();
+                
+                const tipsContainer = document.getElementById('tipsContainer');
+                tipsContainer.innerHTML = '';
+
+                if (data.sucesso && data.dicas) {
+                    // Filtrar dicas apenas desta prova
+                    const dicasProva = data.dicas.filter(d => d.id_prova == id_prova);
+
+                    if (dicasProva.length > 0) {
+                        dicasProva.forEach((dica, index) => {
+                            // Só mostrar se estiver desbloqueada ou for grátis
+                            if (dica.desbloqueada || dica.custo_pontos === 0) {
+                                const tipCard = document.createElement('div');
+                                tipCard.className = 'tip-card';
+                                tipCard.innerHTML = `
+                                    <div class="tip-header">
+                                        <span class="tip-label">Dica #${index + 1}</span>
+                                    </div>
+                                    <p class="tip-content-text">${dica.texto_dica}</p>
+                                `;
+                                tipsContainer.appendChild(tipCard);
+                            }
+                        });
+                    } else {
+                        tipsContainer.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Nenhuma dica liberada.</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dicas:', error);
+            }
+        }
+    </script>
+</body>
+</html>
